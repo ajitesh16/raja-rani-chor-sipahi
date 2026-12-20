@@ -1,0 +1,27 @@
+{
+  "name": "raja-rani-chor-sipahi",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Real-time multiplayer Indian party game Raja Rani Chor Sipahi built with Next.js, Tailwind CSS, Framer Motion, and Supabase.",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint",
+    "test:logic": "node --test tests/game-logic.test.mjs"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.49.1",
+    "canvas-confetti": "^1.9.3",
+    "framer-motion": "^12.4.7",
+    "lucide-react": "^0.475.0",
+    "next": "^15.2.3",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "autoprefixer": "^10.4.20",
+    "postcss": "^8.5.3",
+    "tailwindcss": "^3.4.17"
+  }
+}
