@@ -27,6 +27,15 @@ export async function GET(request, { params }) {
     .maybeSingle();
 
   if (error || !room) {
+    console.error("ROOM LOOKUP DEBUG:", {
+      searchedRoomCode: roomCode,
+      errorMessage: error?.message,
+      errorCode: error?.code,
+      errorDetails: error?.details,
+      errorHint: error?.hint,
+      roomFound: Boolean(room),
+    });
+
     return friendlyError("ROOM_NOT_FOUND", 404);
   }
 

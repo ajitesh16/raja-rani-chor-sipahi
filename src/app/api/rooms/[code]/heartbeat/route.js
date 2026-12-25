@@ -1,5 +1,9 @@
+
 import { NextResponse } from "next/server";
-import { authenticateRoomPlayer, broadcastRoomPulse } from "@/lib/serverHelpers";
+import {
+  authenticateRoomPlayer,
+  broadcastRoomPulse,
+} from "@/lib/serverHelpers";
 
 export async function POST(request, { params }) {
   const { code } = await params;
@@ -9,56 +13,72 @@ export async function POST(request, { params }) {
   const { supabase, room, player } = auth;
 
   let claimHost = false;
+
   try {
     const body = await request.json();
     claimHost = Boolean(body?.claimHost);
   } catch {
-    // optional body
+    // Optional request body.
   }
 
-  await supabase
+  // Update this player's heartbeat first.
+  const { error: heartbeatError } = await supabase
     .from("players")
     .update({
       connection_status: "online",
       last_seen_at: new Date().toISOString(),
     })
-    .eq("id", player.id);
+    .eq("id", player.id)
+    .eq("room_id", room.id);
 
-  // Safe host recovery: if current host has been offline > 60 seconds and caller requests recovery
+  if (heartbeatError) {
+    console.error("Heartbeat update failed:", heartbeatError.message);
+    return NextResponse.json(
+      { error: "HEARTBEAT_FAILED" },
+      { status: 500 }
+    );
+  }
+
   let hostTransferred = false;
+
+  // Attempt recovery only when explicitly requested by a non-host.
   if (claimHost && room.host_player_id !== player.id) {
-    const { data: hostPlayer } = await supabase
-      .from("players")
-      .select("id, last_seen_at")
-      .eq("id", room.host_player_id)
-      .maybeSingle();
+    const { data, error } = await supabase.rpc(
+      "transfer_room_host_if_stale",
+      {
+        p_room_id: room.id,
+        p_new_host_player_id: player.id,
+      }
+    );
 
-    const hostAgeMs = hostPlayer
-      ? Date.now() - new Date(hostPlayer.last_seen_at).getTime()
-      : Infinity;
+    if (error) {
+      console.error("Host recovery failed:", error.message);
+      return NextResponse.json(
+        { error: "HOST_RECOVERY_FAILED" },
+        { status: 500 }
+      );
+    }
 
-    if (hostAgeMs > 60_000) {
-      await supabase
-        .from("players")
-        .update({ is_host: false })
-        .eq("room_id", room.id);
-      await supabase
-        .from("players")
-        .update({ is_host: true })
-        .eq("id", player.id);
-      await supabase
-        .from("rooms")
-        .update({
-          host_player_id: player.id,
-          state_version: room.state_version + 1,
-          last_event: "host_transferred",
-        })
-        .eq("id", room.id);
+    if (data?.error) {
+      return NextResponse.json(
+        { error: data.error },
+        { status: 400 }
+      );
+    }
 
-      hostTransferred = true;
-      await broadcastRoomPulse(supabase, room.room_code, "host_transferred");
+    hostTransferred = data?.transferred === true;
+
+    if (hostTransferred) {
+      await broadcastRoomPulse(
+        supabase,
+        room.room_code,
+        "host_transferred"
+      );
     }
   }
 
-  return NextResponse.json({ ok: true, hostTransferred });
+  return NextResponse.json({
+    ok: true,
+    hostTransferred,
+  });
 }

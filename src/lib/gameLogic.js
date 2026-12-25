@@ -68,38 +68,38 @@ function getPermutations(items) {
   return result;
 }
 
+
 /**
- * Randomly assigns RAJA, RANI, SIPAHI, CHOR to exactly 4 player IDs.
- * If previousMap ({ [playerId]: character }) is provided, strictly picks from
- * derangements so NO player repeats their exact previous round's character!
+ * Randomly assigns all four characters to four players.
+ * Each round is independent. Consecutive repeats are allowed.
+ * Assignment happens when the round starts, never when a player
+ * clicks Reveal My Chit.
  */
-export function assignCharacters(playerIds, previousMap = null, randomIntFn = null) {
+export function assignCharacters(playerIds, _previousMap = null, randomIntFn = null) {
   if (!Array.isArray(playerIds) || playerIds.length !== 4) {
     throw new Error("Exactly 4 players are required to assign characters.");
   }
 
-  const allPerms = getPermutations(CHARACTER_IDS);
-  let candidates = allPerms;
+  const randomIndex =
+    randomIntFn || ((max) => Math.floor(Math.random() * max));
 
-  if (previousMap && Object.keys(previousMap).length === 4) {
-    const derangements = allPerms.filter((perm) =>
-      playerIds.every((pid, idx) => perm[idx] !== previousMap[pid])
-    );
-    if (derangements.length > 0) {
-      candidates = derangements;
-    }
+  const shuffledCharacters = [...CHARACTER_IDS];
+
+  // Fisher-Yates shuffle
+  for (let i = shuffledCharacters.length - 1; i > 0; i--) {
+    const j = randomIndex(i + 1);
+    [shuffledCharacters[i], shuffledCharacters[j]] = [
+      shuffledCharacters[j],
+      shuffledCharacters[i],
+    ];
   }
 
-  const chosenIndex = randomIntFn
-    ? randomIntFn(candidates.length)
-    : Math.floor(Math.random() * candidates.length);
-  const chosenPerm = candidates[chosenIndex];
-
-  return playerIds.map((playerId, idx) => ({
+  return playerIds.map((playerId, index) => ({
     player_id: playerId,
-    character: chosenPerm[idx],
+    character: shuffledCharacters[index],
   }));
 }
+
 
 /**
  * Official round scoring calculation:

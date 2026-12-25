@@ -1,8 +1,13 @@
+
 import { NextResponse } from "next/server";
 import { assignCharacters } from "@/lib/gameLogic";
 import { checkRateLimit, getClientIp } from "@/lib/rateLimit";
 import { cryptoRandomInt } from "@/lib/session";
-import { authenticateRoomPlayer, broadcastRoomPulse, friendlyError } from "@/lib/serverHelpers";
+import {
+  authenticateRoomPlayer,
+  broadcastRoomPulse,
+  friendlyError,
+} from "@/lib/serverHelpers";
 
 export async function POST(request, { params }) {
   const ip = getClientIp(request);
@@ -15,6 +20,7 @@ export async function POST(request, { params }) {
 
   const { supabase, room, player } = auth;
 
+  // Only the host can start a round.
   if (room.host_player_id !== player.id) {
     return friendlyError("NOT_HOST", 403);
   }
@@ -23,42 +29,48 @@ export async function POST(request, { params }) {
     return friendlyError("ROOM_ENDED", 409);
   }
 
-  const { data: players } = await supabase
+  // A new round can only start after the previous round is revealed.
+  if (room.current_round > 0) {
+    const { data: previousRound, error: previousRoundError } = await supabase
+      .from("rounds")
+      .select("status, guess_submitted")
+      .eq("room_id", room.id)
+      .eq("round_number", room.current_round)
+      .maybeSingle();
+
+    if (previousRoundError) {
+      console.error("Previous round lookup failed:", previousRoundError.message);
+      return friendlyError("Could not verify the previous round.", 500);
+    }
+
+    if (
+      !previousRound ||
+      previousRound.status !== "revealed" ||
+      !previousRound.guess_submitted
+    ) {
+      return friendlyError("PREVIOUS_ROUND_NOT_COMPLETED", 409);
+    }
+  }
+
+  const { data: players, error: playersError } = await supabase
     .from("players")
     .select("id")
     .eq("room_id", room.id)
     .order("seat_number", { ascending: true });
 
+  if (playersError) {
+    console.error("Player lookup failed:", playersError.message);
+    return friendlyError("Could not load room players.", 500);
+  }
+
   if (!players || players.length !== 4) {
     return friendlyError("NEED_FOUR_PLAYERS", 400);
   }
 
-  // Load previous round assignments so we avoid repeating characters for anyone!
-  let previousMap = null;
-  if (room.current_round > 0) {
-    const { data: prevRound } = await supabase
-      .from("rounds")
-      .select("id")
-      .eq("room_id", room.id)
-      .eq("round_number", room.current_round)
-      .maybeSingle();
-
-    if (prevRound) {
-      const { data: prevAssigns } = await supabase
-        .from("round_assignments")
-        .select("player_id, character")
-        .eq("round_id", prevRound.id);
-
-      if (prevAssigns && prevAssigns.length === 4) {
-        previousMap = Object.fromEntries(
-          prevAssigns.map((a) => [a.player_id, a.character])
-        );
-      }
-    }
-  }
-
+  // Independently randomize all four characters every round.
+  // Previous-round assignments are intentionally ignored.
   const playerIds = players.map((p) => p.id);
-  const assignments = assignCharacters(playerIds, previousMap, cryptoRandomInt);
+  const assignments = assignCharacters(playerIds, null, cryptoRandomInt);
 
   const { data, error } = await supabase.rpc("start_round_atomic", {
     p_room_id: room.id,

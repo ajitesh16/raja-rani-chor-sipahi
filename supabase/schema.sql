@@ -787,3 +787,34 @@ revoke execute on function public.reveal_player_chit(uuid, uuid) from public, an
 revoke execute on function public.submit_sipahi_guess(uuid, uuid, uuid) from public, anon, authenticated;
 revoke execute on function public.end_game_room(uuid, uuid) from public, anon, authenticated;
 revoke execute on function public.reset_game_for_play_again(uuid, uuid) from public, anon, authenticated;
+
+
+-- ============================================================================
+-- 7. EXPLICIT SERVICE ROLE PERMISSIONS
+-- ============================================================================
+
+grant usage on schema public to service_role;
+
+grant execute on function public.bump_room_version(uuid, text)
+to service_role;
+
+grant execute on function public.create_game_room(text, text, text, text)
+to service_role;
+
+grant execute on function public.join_game_room(text, text, text, text)
+to service_role;
+
+grant execute on function public.start_round_atomic(uuid, uuid, jsonb)
+to service_role;
+
+grant execute on function public.reveal_player_chit(uuid, uuid)
+to service_role;
+
+grant execute on function public.submit_sipahi_guess(uuid, uuid, uuid)
+to service_role;
+
+grant execute on function public.end_game_room(uuid, uuid)
+to service_role;
+
+grant execute on function public.reset_game_for_play_again(uuid, uuid)
+to service_role;
