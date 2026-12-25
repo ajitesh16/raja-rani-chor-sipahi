@@ -219,7 +219,7 @@ export default function HomePage() {
                     <div className="grid gap-3 sm:grid-cols-3">
                         {[
                             { number: "01", title: "Gather your court", description: "Create a room and invite three friends using your room code.", icon: Users },
-                            { number: "02", title: "Reveal your chit", description: "Everyone privately discovers their role. The Sipahi is revealed to the court.", icon: ScrollText },
+                            { number: "02", title: "Reveal your chit", description: "Everyone privately discovers their role.", icon: ScrollText },
                             { number: "03", title: "Catch the Chor", description: "The Sipahi makes a guess. Points are awarded and the next royal round begins.", icon: Crown },
                         ].map(({ number, title, description, icon: Icon }) => (
                             <div key={number} className="rounded-2xl border border-white/10 bg-white/[0.045] p-5">
