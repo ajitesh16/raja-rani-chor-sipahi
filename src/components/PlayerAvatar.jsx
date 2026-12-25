@@ -3,8 +3,43 @@
 import { Crown, Feather, Flame, Gem, Moon, Sparkles, Star, Sun } from "lucide-react";
 import { AVATARS } from "@/lib/constants";
 
+function LotusIcon({ size = 24, className = "" }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className={className}
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      {/* Centre petal */}
+      <path d="M12 19C8.5 14.5 9.5 8 12 3C14.5 8 15.5 14.5 12 19Z" />
+
+      {/* Left inner petal */}
+      <path d="M10.5 17.5C6.5 16 4.5 12.5 5.5 8.5C9 10 11 13 12 17" />
+
+      {/* Right inner petal */}
+      <path d="M13.5 17.5C17.5 16 19.5 12.5 18.5 8.5C15 10 13 13 12 17" />
+
+      {/* Outer left petal */}
+      <path d="M9 19C5 19 2.5 16 2.5 12C6.5 12.5 9 15 10 18" />
+
+      {/* Outer right petal */}
+      <path d="M15 19C19 19 21.5 16 21.5 12C17.5 12.5 15 15 14 18" />
+
+      {/* Lotus base */}
+      <path d="M4 20C8 22 16 22 20 20" />
+    </svg>
+  );
+}
+
 const ICON_MAP = {
-  lotus: Sparkles,
+  lotus: LotusIcon,
   peacock: Feather,
   diya: Flame,
   crown: Crown,

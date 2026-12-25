@@ -68,10 +68,10 @@ export const CHARACTERS = {
 };
 
 export const AVATARS = [
-  { id: "lotus", label: "Lotus", bg: "from-pink-500 to-rose-600", ring: "ring-pink-300" },
-  { id: "peacock", label: "Peacock", bg: "from-teal-500 to-cyan-600", ring: "ring-teal-300" },
-  { id: "diya", label: "Diya", bg: "from-amber-400 to-orange-600", ring: "ring-amber-300" },
-  { id: "crown", label: "Royal", bg: "from-purple-500 to-indigo-700", ring: "ring-purple-300" },
+  { id: "lotus", label: "Kamal", bg: "from-pink-500 to-rose-600", ring: "ring-pink-300" },
+  { id: "peacock", label: "Pankhuri", bg: "from-teal-500 to-cyan-600", ring: "ring-teal-300" },
+  { id: "diya", label: "Diya", bg: "from-purple-500 to-indigo-700", ring: "ring-amber-300" },
+  { id: "crown", label: "Taj", bg: "from-purple-500 to-indigo-700", ring: "ring-purple-300" },
   { id: "sun", label: "Surya", bg: "from-yellow-400 to-amber-600", ring: "ring-yellow-300" },
   { id: "moon", label: "Chandra", bg: "from-indigo-500 to-violet-700", ring: "ring-indigo-300" },
   { id: "gem", label: "Ratna", bg: "from-emerald-500 to-teal-700", ring: "ring-emerald-300" },

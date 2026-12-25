@@ -18,7 +18,7 @@ const jakarta = Plus_Jakarta_Sans({
 });
 
 export const metadata = {
-  title: "Raja Rani Chor Sipahi — Real-Time Multiplayer Indian Party Game",
+  title: "Raja Rani Chor Sipahi | Real-Time | Multiplayer Game | Indian Party Game",
   description:
     "Bring back the childhood fun! Gather 4 friends on phones or computers, hide your secret chit, and catch the Chor in real-time.",
   keywords: [
